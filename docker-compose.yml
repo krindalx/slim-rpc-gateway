@@ -1,0 +1,47 @@
+# SLIM-RPC Gateway - Standalone
+# Proxy that translates SLIM-RPC <-> JSON-RPC for ANY blockchain node
+#
+# Usage:
+#   docker-compose up -d
+#
+# Then send requests to:
+#   SLIM-RPC: curl -X POST http://localhost:3100/slim -d '{1.0|eth_blockNumber|{}|#1}'
+#   JSON-RPC: curl -X POST http://localhost:3100/json -d '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}'
+#   Auto-detect: curl -X POST http://localhost:3100/rpc -d '...'
+
+services:
+  slim-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: slim-gateway-external
+    environment:
+      - PORT=3100
+      # Target ANY JSON-RPC endpoint:
+      # Ethereum: https://eth.llamarpc.com
+      # Infura: https://mainnet.infura.io/v3/YOUR_KEY
+      # Alchemy: https://eth-mainnet.g.alchemy.com/v2/YOUR_KEY
+      # Polygon: https://polygon-rpc.com
+      # Local SLIM-CHAIN: http://slim-node-1:8545
+      - TARGET_RPC_URL=${TARGET_RPC_URL:-https://eth.llamarpc.com}
+      - CACHE_TTL_SECS=${CACHE_TTL_SECS:-12}
+      - RUST_LOG=slim_gateway=info
+    ports:
+      - "3100:3100"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3100/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Optional: Prometheus for metrics visualization
+  # prometheus:
+  #   image: prom/prometheus:latest
+  #   container_name: slim-gateway-prometheus
+  #   volumes:
+  #     - ./prometheus.yml:/etc/prometheus/prometheus.yml
+  #   ports:
+  #     - "9090:9090"
+  #   depends_on:
+  #     - slim-gateway

@@ -1,0 +1,39 @@
+[package]
+name = "slim-gateway"
+version = "0.1.0"
+edition = "2021"
+description = "SLIM-RPC to JSON-RPC gateway for bandwidth-efficient blockchain communication"
+authors = ["krindalx <krindalx@proton.me>"]
+
+[dependencies]
+# Async runtime
+tokio = { version = "1.40", features = ["full"] }
+
+# HTTP server
+axum = "0.7"
+tower = "0.5"
+tower-http = { version = "0.5", features = ["cors", "compression-gzip"] }
+
+# HTTP client for forwarding (use native-tls for musl compatibility)
+reqwest = { version = "0.12", default-features = false, features = ["json", "native-tls"] }
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Environment
+dotenvy = "0.15"
+
+# Caching
+moka = { version = "0.12", features = ["future"] }
+
+# Metrics
+metrics = "0.23"
+metrics-exporter-prometheus = "0.15"
+
+# Utils
+thiserror = "1.0"

@@ -1,0 +1,26 @@
+[package]
+name = "slim-rpc-benchmark"
+version = "0.1.0"
+edition = "2021"
+description = "Benchmark tool for SLIM-RPC vs JSON-RPC comparison"
+
+[[bin]]
+name = "benchmark"
+path = "src/main.rs"
+
+[dependencies]
+# Async runtime
+tokio = { version = "1.40", features = ["full"] }
+
+# HTTP client
+reqwest = { version = "0.12", default-features = false, features = ["json", "native-tls"] }
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# CLI
+clap = { version = "4.5", features = ["derive"] }
+
+# HDR Histogram for precise latency measurement
+hdrhistogram = "7.5"
